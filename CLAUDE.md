@@ -4,9 +4,9 @@
 A free, personal nutrition PWA for one user in Australia. Flow: fitness goal -> daily targets -> pantry -> what to make -> what to buy -> buy -> cook and portion -> track. Goal: lean bulk. Beginner: explain every nutrition term in plain English on first use.
 
 ## Decisions (do not reopen)
-- PWA on GitHub Pages, $0 running cost. No paid APIs, no API keys, no AI calls, except the opt-in meal photo guess below.
+- PWA hosted on Vercel (Hobby plan, deploys every push to main; GitHub Actions runs the tests), $0 running cost. Vercel serverless functions are allowed for things a browser can't do safely (long-lived Google sign-in, holding API keys). No paid APIs, no API keys, no AI calls, except the opt-in meal photo guess below.
 - Stack: Vite + React + TypeScript, Dexie (IndexedDB), vite-plugin-pwa, barcode-detector (ZXing WASM polyfill), Vitest, Playwright.
-- The phone is the database (IndexedDB). Sync is v2.
+- The phone is the database (IndexedDB), so the app works offline. The owner wants continuity across devices and easy syncing: plan sync as a core feature (target: Google sign-in that lasts, via a Vercel function holding the refresh token; in milestone 3 with backup), not an afterthought.
 - Backup: auto-copy to the user's own Google Sheet via a Google Apps Script web app (script in /backup, deployed by the user). POST as text/plain (no CORS preflight), 30 s after any change, queued while offline. Plus a one-tap JSON backup file, offered on first open from Sunday. Restore from either. Backup URL + passphrase live on the device only, never in the repo. Not Notion (its API blocks browser calls).
 - No timed alerts or notifications (a serverless PWA can't fire them).
 - Meal photo guess (owner's choice, Nov 2026): live camera or photo -> Claude Opus 5.5 (claude-opus-5-5) via @anthropic-ai/sdk in the browser (dangerouslyAllowBrowser) on the owner's own API key, stored on device as setting `secret.anthropicKey`. Structured output lists each food with grams, a range and per-100 g values; the app computes macros from grams; the person adjusts grams before logging; LogEntry.estimate = true. Server-side refusal fallbacks on. Settings starting `secret.` are never backed up or committed. The SDK loads only on first use.

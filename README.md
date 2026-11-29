@@ -9,7 +9,7 @@ No subscriptions, no AI guessing at calories. Your data stays on your phone.
 
 ## Use it
 
-Open the GitHub Pages link on your phone, then add it to your home screen:
+Open the Vercel link on your phone, then add it to your home screen:
 - **iPhone:** Safari → Share → Add to Home Screen.
 - **Android:** Chrome → menu → Install app.
 
@@ -29,8 +29,7 @@ npm run test:meal    # after a build: meal photo flow with a stand-in for Claude
 
 ## Deploy
 
-Pushing to `main` runs the tests and publishes to GitHub Pages. One-time setup:
-repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Vercel builds and deploys every push to `main`. GitHub Actions runs the tests on each push.
 
 ## Credits
 
