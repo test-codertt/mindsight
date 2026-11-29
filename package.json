@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "screens": "node scripts/screens.mjs"
+    "screens": "node scripts/screens.mjs",
+    "test:camera": "python3 scripts/make-test-barcode.py 4006381333931 screens/test-barcode.png && python3 scripts/make-test-video.py screens/test-barcode.png screens/test-camera.y4m && node scripts/camera-test.mjs"
   },
   "dependencies": {
     "barcode-detector": "^3.2.5",

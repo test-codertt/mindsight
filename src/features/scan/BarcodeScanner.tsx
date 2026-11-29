@@ -84,27 +84,25 @@ function LiveCamera({ onCode, onFail }: { onCode: (c: string) => void; onFail: (
           audio: false,
         })
       } catch (e) {
-        const denied = e instanceof DOMException && e.name === 'NotAllowedError'
+        const name = e instanceof DOMException ? e.name : ''
         onFail(
-          denied
+          name === 'NotAllowedError'
             ? 'Camera permission was blocked. Take a photo of the barcode instead, or allow the camera in Settings.'
-            : "The live camera didn't start. Take a photo of the barcode instead.",
+            : name === 'NotFoundError'
+              ? 'No camera was found. Take a photo of the barcode instead.'
+              : "The live camera didn't start. Take a photo of the barcode instead.",
         )
         return
       }
       if (cancelled) return
       video.srcObject = stream
-      try {
-        await video.play()
-      } catch {
-        /* iOS sometimes rejects play() but still shows frames; the watchdog below catches a real freeze */
-      }
+      // Don't wait on play(): with a frozen camera it never settles, and the watchdog must still run.
+      video.play().catch(() => undefined)
       setStatus('Hold the barcode inside the box.')
 
       // Installed iPhone web apps have had live-camera freezes (WebKit bug 273046). If no frames arrive, fall back.
-      const startTime = video.currentTime
       watchdog = window.setTimeout(() => {
-        if (!done.current && (video.readyState < 2 || video.currentTime === startTime)) {
+        if (!done.current && (video.readyState < 2 || video.currentTime === 0)) {
           onFail('The live camera seems stuck. Take a photo of the barcode instead.')
         }
       }, 4000)
