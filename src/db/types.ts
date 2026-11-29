@@ -98,11 +98,16 @@ export interface MealPlan {
 export interface LogEntry {
   id: string
   dateTime: string
-  kind: 'recipe' | 'food' | 'takeaway'
+  kind: 'recipe' | 'food' | 'takeaway' | 'photo'
   refId: string
   servings?: number
   grams?: number
   macros: Macros
+  /** Meal photos: the meal's name and each food with its grams, as confirmed by the person. */
+  label?: string
+  items?: { name: string; grams: number; macros: Macros }[]
+  /** True when the amounts are a guess (meal photo), so weekly checks can tell guesses from weighed food. */
+  estimate?: boolean
 }
 
 export interface WeighIn {

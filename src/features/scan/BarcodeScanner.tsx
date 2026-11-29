@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useCamera } from '../camera/useCamera'
+import { useLockBodyScroll } from '../camera/useLockBodyScroll'
 import { detectBarcode, detectFromPhoto } from '../../lib/barcode'
 import { isValidGtin } from '../../lib/gtin'
 
@@ -14,6 +16,7 @@ interface Props {
 const acceptable = (code: string) => (/^\d+$/.test(code) ? isValidGtin(code) : code.length > 0)
 
 export function BarcodeScanner({ title = 'Scan a barcode', onResult, onClose }: Props) {
+  useLockBodyScroll()
   const canLive = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
   const [mode, setMode] = useState<Mode>(canLive ? 'live' : 'photo')
   const [message, setMessage] = useState<string | null>(
@@ -66,73 +69,32 @@ export function BarcodeScanner({ title = 'Scan a barcode', onResult, onClose }: 
 }
 
 function LiveCamera({ onCode, onFail }: { onCode: (c: string) => void; onFail: (why: string) => void }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const [status, setStatus] = useState('Starting the camera…')
+  const { videoRef, live } = useCamera({ onFail })
   const done = useRef(false)
+  const onCodeRef = useRef(onCode)
+  onCodeRef.current = onCode
 
   useEffect(() => {
-    let stream: MediaStream | null = null
-    let timer: number | undefined
-    let watchdog: number | undefined
-    let cancelled = false
-    const video = videoRef.current!
-
-    async function start() {
+    if (!live) return
+    let busy = false
+    const timer = window.setInterval(async () => {
+      const video = videoRef.current
+      if (busy || done.current || !video || video.readyState < 2) return
+      busy = true
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false,
-        })
-      } catch (e) {
-        const name = e instanceof DOMException ? e.name : ''
-        onFail(
-          name === 'NotAllowedError'
-            ? 'Camera permission was blocked. Take a photo of the barcode instead, or allow the camera in Settings.'
-            : name === 'NotFoundError'
-              ? 'No camera was found. Take a photo of the barcode instead.'
-              : "The live camera didn't start. Take a photo of the barcode instead.",
-        )
-        return
+        const code = await detectBarcode(video)
+        if (code && acceptable(code) && !done.current) {
+          done.current = true
+          onCodeRef.current(code)
+        }
+      } catch {
+        /* a frame that can't be read; try the next one */
+      } finally {
+        busy = false
       }
-      if (cancelled) return
-      video.srcObject = stream
-      // Don't wait on play(): with a frozen camera it never settles, and the watchdog must still run.
-      video.play().catch(() => undefined)
-      setStatus('Hold the barcode inside the box.')
-
-      // Installed iPhone web apps have had live-camera freezes (WebKit bug 273046). If no frames arrive, fall back.
-      watchdog = window.setTimeout(() => {
-        if (!done.current && (video.readyState < 2 || video.currentTime === 0)) {
-          onFail('The live camera seems stuck. Take a photo of the barcode instead.')
-        }
-      }, 4000)
-
-      let busy = false
-      timer = window.setInterval(async () => {
-        if (busy || done.current || video.readyState < 2) return
-        busy = true
-        try {
-          const code = await detectBarcode(video)
-          if (code && acceptable(code) && !done.current) {
-            done.current = true
-            onCode(code)
-          }
-        } catch {
-          /* a frame that can't be read; try the next one */
-        } finally {
-          busy = false
-        }
-      }, 200)
-    }
-
-    void start()
-    return () => {
-      cancelled = true
-      window.clearInterval(timer)
-      window.clearTimeout(watchdog)
-      stream?.getTracks().forEach((t) => t.stop())
-    }
-  }, [])
+    }, 200)
+    return () => window.clearInterval(timer)
+  }, [live, videoRef])
 
   return (
     <>
@@ -141,7 +103,7 @@ function LiveCamera({ onCode, onFail }: { onCode: (c: string) => void; onFail: (
         <div className="guide" aria-hidden="true" />
       </div>
       <p className="muted small" role="status">
-        {status}
+        {live ? 'Hold the barcode inside the box.' : 'Starting the camera…'}
       </p>
     </>
   )

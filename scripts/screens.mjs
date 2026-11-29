@@ -85,7 +85,7 @@ for (const scheme of ['light', 'dark']) {
   await shot('2-setup-filled', true)
 
   await page.getByRole('button', { name: 'Save my targets' }).click()
-  await page.getByRole('heading', { name: 'Today' }).waitFor()
+  await page.getByRole('heading', { name: 'Today', exact: true }).waitFor()
   await shot('3-today')
 
   await page.getByRole('button', { name: 'Phone check' }).click()
@@ -111,7 +111,7 @@ for (const scheme of ['light', 'dark']) {
   await page.waitForTimeout(1000)
   await ctx.setOffline(true)
   await page.reload()
-  await page.getByRole('heading', { name: 'Today' }).waitFor({ timeout: 10000 })
+  await page.getByRole('heading', { name: 'Today', exact: true }).waitFor({ timeout: 10000 })
   await shot('6-offline-today')
   await ctx.close()
 }

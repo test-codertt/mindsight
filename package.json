@@ -9,14 +9,17 @@
     "preview": "vite preview",
     "test": "vitest run",
     "screens": "node scripts/screens.mjs",
-    "test:camera": "python3 scripts/make-test-barcode.py 4006381333931 screens/test-barcode.png && python3 scripts/make-test-video.py screens/test-barcode.png screens/test-camera.y4m && node scripts/camera-test.mjs"
+    "test:camera": "python3 scripts/make-test-barcode.py 4006381333931 screens/test-barcode.png && python3 scripts/make-test-video.py screens/test-barcode.png screens/test-camera.y4m && node scripts/camera-test.mjs",
+    "test:meal": "python3 scripts/make-test-meal.py screens/test-meal.png screens/test-meal.y4m && node scripts/meal-test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "barcode-detector": "^3.2.5",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
     "zxing-wasm": "^3.1.8"
   },
   "devDependencies": {
