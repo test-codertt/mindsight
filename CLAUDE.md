@@ -44,7 +44,7 @@ Starting targets: Mifflin-St Jeor BMR x 1.55 x 1.10; protein 2.0 g/kg; fat 25% k
 Test example: male, 78 kg, 178 cm, 30 y -> BMR 1,747.5; TDEE 2,708.6; target 2,980 kcal; protein 156 g; fat 83 g; carbs 403 g.
 
 ## Build order (stop after each for the owner's phone test)
-0 phone proof (install, storage survives restart, barcode scan) -> 1 setup/targets -> 2 find food -> 3 pantry + backup -> 4 recipes + cook mode -> 5 plan + make-now -> 6 shopping -> 7 Today + Progress -> 8 weekly adjust.
+0 phone proof (install, storage survives restart, barcode scan) -> 1 setup/targets -> 2 find food -> 3 pantry + backup + sync across devices (Google sign-in once per device; per-record newest-change-wins merge) -> 4 recipes + cook mode -> 5 plan + make-now -> 6 shopping -> 7 Today + Progress -> 8 weekly adjust.
 Drop first if short on time: OFF online search, make-now scoring, Claude handoff.
 
 ## Quality bar
